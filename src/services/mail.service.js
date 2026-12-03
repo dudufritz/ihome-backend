@@ -15,8 +15,8 @@ const { env } = require('../config/env');
  */
 const mailTransport = nodemailer.createTransport({
   host: 'smtp.gmail.com',
-  port: 587,
-  secure: false, // porta 587 usa STARTTLS: começa em claro e sobe para TLS
+  port: 465,
+    secure: true, // porta 465 abre a conexao ja cifrada (TLS desde o primeiro byte)
   family: 4,
   auth: {
     user: env.gmailUser,
