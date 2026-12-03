@@ -18,7 +18,7 @@ services:
     container_name: ihome-db
     environment:
       POSTGRES_USER: ihome
-      POSTGRES_PASSWORD: devpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
       POSTGRES_DB: ihome
     ports:
       - "5432:5432"          # exposto para você inspecionar com psql ou DBeaver
@@ -48,7 +48,7 @@ services:
       NODE_ENV: development
       PORT: 3001
       # 'db' é o nome do serviço acima — o Docker resolve como hostname.
-      DATABASE_URL: postgresql://ihome:devpass@db:5432/ihome
+      DATABASE_URL: postgresql://ihome:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@db:5432/ihome
       # Segredos de desenvolvimento. NUNCA reutilize estes em produção.
       JWT_SECRET: dev-secret-trocar-em-producao-0123456789abcdef
       ENCRYPTION_KEY: 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff

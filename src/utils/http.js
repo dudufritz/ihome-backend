@@ -14,7 +14,10 @@
 function asyncHandler(handler) {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch((err) => {
-      console.error(`❌ ${req.method} ${req.originalUrl}:`, err.message);
+      // Escapa quebras de linha e caracteres de controle do que veio da requisição,
+      // para que nenhum valor do cliente consiga forjar linhas no log.
+      const seguro = (valor) => JSON.stringify(String(valor)).slice(1, -1);
+      console.error(`❌ ${seguro(req.method)} ${seguro(req.originalUrl)}:`, seguro(err.message));
       if (res.headersSent) return; // resposta já começou a ser enviada
       res.status(err.statusCode || 500).json({ error: err.message });
     });

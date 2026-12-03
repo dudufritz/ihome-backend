@@ -8,12 +8,24 @@
 const express = require('express');
 const { pool } = require('../config/database');
 const { authMiddleware } = require('../middleware/auth');
-const { asyncHandler } = require('../utils/http');
+const { asyncHandler, httpError } = require('../utils/http');
 const { getUserTuya, tuyaRequest, buscarStatusEmLote } = require('../services/tuya.service');
 const { resolveHomeAccess } = require('../services/sharing.service');
 const { recordAudit, describeCommands } = require('../services/audit.service');
 
 const router = express.Router();
+
+/**
+ * ID de dispositivo vindo da URL. Entra no caminho da API Tuya, então só
+ * aceitamos caracteres de identificador: qualquer outra coisa é recusada
+ * antes de chegar à assinatura ou à chamada HTTP.
+ */
+function idDispositivo(raw) {
+  if (typeof raw !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw)) {
+    throw httpError(400, 'ID de dispositivo inválido');
+  }
+  return raw;
+}
 
 /**
  * Monta o objeto que a tela consome, a partir do estado bruto da Tuya.
@@ -134,7 +146,7 @@ router.get('/devices', authMiddleware, asyncHandler(async (req, res) => {
  */
 router.post('/devices/:id/command', authMiddleware, asyncHandler(async (req, res) => {
   const { commands, owner_email } = req.body;
-  const deviceId = req.params.id;
+  const deviceId = idDispositivo(req.params.id);
 
   // Casa onde a ação ocorre. Começa como a própria e muda se for compartilhada.
   let homeOwner = req.user.email;
@@ -217,6 +229,7 @@ router.post('/devices/:id/command', authMiddleware, asyncHandler(async (req, res
  * Exige apenas permissão 'view', porque consultar não altera nada.
  */
 router.get('/devices/:id/status', authMiddleware, asyncHandler(async (req, res) => {
+  const deviceId = idDispositivo(req.params.id);
   const acesso = await resolveHomeAccess(req.user.email, req.query.owner_email, 'view');
   if (!acesso.allowed) {
     return res.status(acesso.status || 403).json({ error: acesso.reason });
@@ -225,7 +238,7 @@ router.get('/devices/:id/status', authMiddleware, asyncHandler(async (req, res) 
   const config = await getUserTuya(acesso.homeOwnerEmail);
   const data = await tuyaRequest(
     'GET',
-    `/v1.0/iot-03/devices/${req.params.id}/status`,
+    `/v1.0/iot-03/devices/${deviceId}/status`,
     config.tuya_access_id, config.tuya_secret, config.tuya_base_url
   );
   res.json(data);

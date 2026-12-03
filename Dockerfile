@@ -19,7 +19,7 @@ COPY package*.json ./
 
 # npm ci (e não npm install) instala exatamente o que está no lock file.
 # É o que garante que a imagem de hoje tenha as mesmas versões da de ontem.
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY . .
 
@@ -40,7 +40,7 @@ WORKDIR /app
 
 # Só as dependências de produção. --omit=dev deixa jest e supertest de fora.
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # Código da aplicação, já verificado no estágio anterior.
 COPY --from=build /app/index.js ./index.js

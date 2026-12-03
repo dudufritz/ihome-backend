@@ -167,6 +167,10 @@ async function getToken(accessId, accessSecret, baseUrl) {
  * calculada do lado da Tuya e a chamada é rejeitada.
  */
 async function tuyaRequest(method, path, accessId, accessSecret, baseUrl, body = null) {
+  // Só caminhos da API v1.0, sem segmentos "..": o caminho vira URL e entra na assinatura.
+  if (!/^\/v1\.0\/[A-Za-z0-9_\-/.]+(\?[A-Za-z0-9_\-=&.,%/]*)?$/.test(path) || path.includes('..')) {
+    throw new Error('Caminho de API Tuya inválido');
+  }
   const token = await getToken(accessId, accessSecret, baseUrl);
   const t = Date.now().toString();
 
