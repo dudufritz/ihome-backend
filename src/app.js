@@ -12,6 +12,9 @@ const { securityHeaders, corsRestrito, limitadorGlobal } = require('./middleware
 
 const app = express();
 
+// Não anuncia a stack (X-Powered-By: Express) a quem faz a requisição.
+app.disable('x-powered-by');
+
 // ── MIDDLEWARES GLOBAIS ──
 // A ordem importa: tudo aqui roda ANTES das rotas, e nesta sequência.
 
